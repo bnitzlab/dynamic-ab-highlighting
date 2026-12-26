@@ -33,36 +33,55 @@ body.dynamikoa-selecting {
   box-shadow: 0 0 0 6px var(--dynamikoa-highlight);
 }
 
-#dynamikoa-jump {
+:root { --marker-width: 36px; }
+
+#highlight-track {
   position: fixed;
-  z-index: 10;
-  right: 20px;
-  bottom: 20px;
-  padding: 9px 15px;
-  border: 1px solid rgb(0 0 0 / 12%);
-  border-radius: 20px;
-  background: #116456;
-  color: white;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
-  font: 500 14px/20px system-ui, sans-serif;
-  white-space: pre;
-  user-select: none;
-  cursor: pointer;
+  inset: 0 0 0 auto;
+  width: var(--marker-width);
+  z-index: 13;
+  pointer-events: none;
+  /* Split overlapping hit areas midway, leaving the marks in place. */
+  --clip: max(0px, 12px - var(--half-gap));
 }
 
-#dynamikoa-jump[data-target="earlier"] {
-  background: #ffe88b;
-  color: #1e2525;
+#highlight-track button {
+  position: absolute;
+  width: 100%;
+  height: 24px;
+  transform: translateY(-50%);
+  pointer-events: auto;
+  outline-offset: -2px;
+  clip-path: inset(var(--clip) 0 0);
+  --mark: #32bd92;
+  --edge: #116456;
 }
 
-@media (max-width: 1199px) {
-  #dynamikoa-jump.dynamikoa-top {
-    top: 16px;
-    bottom: auto;
-  }
+#highlight-track button:first-child {
+  clip-path: inset(0 0 var(--clip));
+  --mark: #ffe16b;
+  --edge: #a37b10;
 }
 
-#dynamikoa-jump:focus-visible {
-  outline: 2px solid #116456;
-  outline-offset: 3px;
+/* Keep the clickable end clear of the native overlay scrollbar. */
+#highlight-track button::before {
+  content: "";
+  margin-left: 8px;
+  width: 10px;
+  height: 3px;
+  border-radius: 2px 0 0 2px;
+  border: 1px solid var(--edge);
+  background: var(--mark);
+}
+
+#highlight-track button::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  background: var(--mark);
+}
+
+@media (pointer: coarse) {
+  :root { --marker-width: 22px; }
+  #highlight-track button::before { margin-left: 6px; }
 }

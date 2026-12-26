@@ -6,30 +6,26 @@ export async function enableHighlights(paper) {
   const selectable = paragraphs.slice(1);
   for (const p of selectable) p.classList.add("dynamikoa-selectable");
 
-  const jump = document.createElement("button");
-  jump.id = "dynamikoa-jump";
-  jump.type = "button";
-  jump.hidden = true;
-  document.body.append(jump);
-
-  const header = document.querySelector("header");
+  const track = document.querySelector("#highlight-track");
+  const [contextMark, selectionMark] = track.children;
   let dragging;
   let origin;
   let passage;
   let earlier;
 
-  function updatePosition() {
+  function positionMarks() {
     if (!earlier) return;
-    const top = Math.max(0, header?.getBoundingClientRect().bottom ?? 0);
-    const above = earlier.getBoundingClientRect().top < top;
-    const passageTop = passage.getBoundingClientRect().top;
-    const below = passageTop >= innerHeight;
-    jump.hidden = !above && !below;
-    jump.classList.toggle("dynamikoa-top", passageTop > innerHeight / 2);
-    const target = below ? "passage" : "earlier";
-    if (jump.hidden || jump.dataset.target === target) return;
-    jump.dataset.target = target;
-    jump.textContent = below ? "↓  Back to selection" : "↑  Earlier paragraph";
+    // The native scrollbar spans the entire viewport, including the header.
+    const scale = innerHeight / document.scrollingElement.scrollHeight;
+    const position = target => {
+      const rect = target.getBoundingClientRect();
+      return (scrollY + rect.top + rect.height / 2) * scale;
+    };
+    const upper = position(earlier);
+    const lower = position(passage);
+    contextMark.style.top = `${upper}px`;
+    selectionMark.style.top = `${lower}px`;
+    track.style.setProperty("--half-gap", `${(lower - upper) / 2}px`);
   }
 
   function paragraphAt(node) {
@@ -44,7 +40,7 @@ export async function enableHighlights(paper) {
     earlier = null;
     origin = null;
     passage = null;
-    jump.hidden = true;
+    track.hidden = true;
   }
 
   // Limit native selection before Chrome paints the first frame of a drag.
@@ -97,18 +93,25 @@ export async function enableHighlights(paper) {
     origin.classList.add("dynamikoa-origin");
     passage = selection.getRangeAt(0);
     earlier = lookup(paragraph, passage);
-    earlier?.classList.add("dynamikoa-context");
-    updatePosition();
+    if (!earlier) return;
+    earlier.classList.add("dynamikoa-context");
+    track.hidden = false;
+    positionMarks();
   }
 
-  // Preserve the reader's selection when using the jump button.
-  jump.addEventListener("mousedown", event => event.preventDefault());
-  jump.addEventListener("click", () => {
-    const target = jump.dataset.target === "earlier" ? earlier : passage;
+  function jumpTo(target) {
     const rect = target.getBoundingClientRect();
     const offset = Math.max(90, (innerHeight - rect.height) / 2);
     window.scrollBy({ top: rect.top - offset, behavior: "instant" });
-  });
+  }
+
+  // Navigating between marks must preserve the native selection.
+  track.addEventListener("mousedown", event => event.preventDefault());
+  contextMark.onclick = () => jumpTo(earlier);
+  selectionMark.onclick = () => jumpTo(passage);
+  const observer = new ResizeObserver(positionMarks);
+  observer.observe(document.body);
+  observer.observe(track);
 
   window.addEventListener("pointerup", finishDrag, true);
   window.addEventListener("pointercancel", finishDrag, true);
@@ -120,6 +123,4 @@ export async function enableHighlights(paper) {
       document.getSelection().removeAllRanges();
     }
   });
-  window.addEventListener("scroll", updatePosition);
-  window.addEventListener("resize", updatePosition);
 }
