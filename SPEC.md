@@ -1,21 +1,16 @@
 # Specs
 
-Dynamic attention for scientific paper reading.
+Dynamic attention-based highlighting for scientific paper reading. 
 
-**Can a language model’s attention guide a reader through a scientific paper?** Dynamic highlight means *this matters for the passage you selected*. This is different from the static nature of current highlighting that you indicate "this matters in general". Dynamic/relative highlighting vs static/absolute highlighting. That's the thing.
+The question is "Can we borrow the attention of a language model to guide the attention of a human?"
 
-**Can we borrow the attention of a language model to guide the attention of a human?**
-
-This is also affine since it's using a tech (existing notation) to a different purpose (reusage is cool)  
-First I need to explain what is attention and why this is the most important thing to the blossom of AI.
-
-## Chrome Extension
+## Chrome Extension (replaced by Demo)
 
 In the HTML version of an arXiv paper, the reader can select any continuous passage $T$ within one paragraph, including a single symbol, a formula, or bold or italic text. Double-clicking selects a word, dragging selects a passage, and triple-clicking selects the whole paragraph.
 
-Paper titles, section and subsection headings, and labels such as **Theorem 2.1 (Central Limit Theorem).**, **Definition 3.2.** and *Proof.* are outside $T$. Readers can still copy them. Triple-clicking the body of a theorem selects the statement without its label.
+Paper titles, section and subsection headings, and labels such as **Theorem 2.1 (Central Limit Theorem).**, **Definition 3.2.** and *Proof.* are outside $T$. 
 
-Dynamikoa highlights the full earlier paragraph most relevant to $T$. If the paragraph starts a theorem, definition, proof or similar statement, the highlight includes its label. In a multi-paragraph statement, only the first paragraph includes the label. Selecting a new passage replaces the highlight. Clearing the selection or pressing Escape removes it.
+Dynamikoa highlights the full earlier paragraph most relevant to $T$. 
 
 ## 1. Scoring methods
 
@@ -42,7 +37,7 @@ For a given layer and attention head, $A_{ij}$ is the weight assigned by token $
 
 ### 1.2 Attention-based methods
 
-Let $T$ be the set of tokens in the selected passage and $P_r$ be the candidate passage. For each token $t_i \in T$ and $t_j \in P_r$, write $A^{(h)}_{ij}$ for the weight that token $t_i$ assigns to token $t_j$, where $h$ identifies both the layer and the head. Each method scores every earlier paragraph and picks the one with the highest score. 
+Let $T$ be the set of tokens in the selected passage and $P_r$ be the candidate paragraph. For each token $t_i \in T$ and $t_j \in P_r$, write $A^{(h)}_{ij}$ for the weight that token $t_i$ assigns to token $t_j$, where $h$ identifies both the layer and the head. Each method scores every earlier paragraph and picks the one with the highest score. 
 
 #### 1.2.1 Top Five
 
