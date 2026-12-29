@@ -10,7 +10,7 @@ In the HTML version of an arXiv paper, the reader can select any continuous pass
 
 Paper titles, section and subsection headings, and labels such as **Theorem 2.1 (Central Limit Theorem).**, **Definition 3.2.** and *Proof.* are outside $T$. 
 
-Dynamikoa highlights the full earlier paragraph most relevant to $T$. 
+The reader highlights the full earlier paragraph most relevant to $T$.
 
 ## 1. Scoring methods
 
@@ -18,9 +18,9 @@ Which earlier paragraph should we highlight? One approach is to ask a language m
 
 Instead, what I am trying to do here, is to see if we repurpose an internal mechanism of LLMs, attention, to drive the highlighting decision. [3blue1brown](https://www.3blue1brown.com/lessons/attention/) magnifically explains the nitty gritty details of attention in transformers. Intuitively, you can imagine that the forward pass at token $t_i$ requires information about the previous tokens $t_0, ..., t_{i-1}$ in order to decide which token to sample next. But not all the tokens contribute equally to form the context needed for $t_i$ to inform their decision on which token to sample next. Attention is the mechanism that drives the attention of $t_i$ to specific tokens in the set $t_0, ..., t_{i-1}$ (actually the set also includes $t_i$ itself). In particular, each token $t_0, ..., t_{i}$ is assigned a weight (such that the sum of the weights is equal to 1) that indicates how much attention the token $t_i$ is paying to that token.
 
-Dynamikoa uses the attention weights that each token $t_i$ assigns to tokens $t_0, \ldots, t_i$ to answer a question. Given a selected passage, which earlier paragraph is most relevant to understanding it?
+The method uses the attention weights that each token $t_i$ assigns to tokens $t_0, \ldots, t_i$ to answer a question. Given a selected passage, which earlier paragraph is most relevant to understanding it?
 
-Dynamikoa performs inference in a single forward pass (prefill), without generating any new tokens. How are the attention weights computed, and how do we use them to score each candidate paragraph $P_r$ for a selected passage $T$?
+The model performs inference in a single forward pass (prefill), without generating any new tokens. How are the attention weights computed, and how do we use them to score each candidate paragraph $P_r$ for a selected passage $T$?
 
 ### 1.1 Attention
 

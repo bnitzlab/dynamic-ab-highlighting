@@ -18,11 +18,11 @@ function showContents(show) {
   menu.setAttribute("aria-expanded", show);
 }
 
-const savedTheme = localStorage.getItem("dynamikoa-theme");
+const savedTheme = localStorage.getItem("dynamic-ab-highlighting-theme");
 setTheme(savedTheme ? savedTheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
 theme.onclick = () => {
   setTheme(theme.getAttribute("aria-pressed") !== "true");
-  localStorage.setItem("dynamikoa-theme", document.documentElement.dataset.theme);
+  localStorage.setItem("dynamic-ab-highlighting-theme", document.documentElement.dataset.theme);
 };
 menu.onclick = () => showContents(contents.hidden);
 wide.onchange = () => showContents(wide.matches && !document.body.classList.contains("reading"));

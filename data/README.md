@@ -1,4 +1,4 @@
-# Dynamikoa data
+# dynamic-ab-highlighting data
 
 Each line in [train.jsonl](train.jsonl) or [test.jsonl](test.jsonl) is one UTF-8 JSON object containing a paper and up to 10 masked references. A paper belongs to exactly one split. Count the entries in `examples` to get the number of references.
 

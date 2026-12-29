@@ -1,36 +1,36 @@
-body.dynamikoa-selecting {
+body.reader-selecting {
   user-select: none;
-  --dynamikoa-selection: #b6e2d8;
-  --dynamikoa-ink: #123c35;
+  --reader-selection: #b6e2d8;
+  --reader-ink: #123c35;
 }
 
-.dynamikoa-selecting .dynamikoa-origin {
+.reader-selecting .reader-origin {
   user-select: text;
 }
 
-:is(.dynamikoa-origin, .dynamikoa-origin *)::selection {
-  background-color: var(--dynamikoa-selection, #116456);
-  color: var(--dynamikoa-ink, white);
+:is(.reader-origin, .reader-origin *)::selection {
+  background-color: var(--reader-selection, #116456);
+  color: var(--reader-ink, white);
 }
 
 /* The inline heading belongs to the result, never to the selection. */
-.dynamikoa-context,
-.ltx_runin:has(+ .dynamikoa-context) {
-  --dynamikoa-highlight: #fff1b3;
-  background-color: var(--dynamikoa-highlight);
+.reader-context,
+.ltx_runin:has(+ .reader-context) {
+  --reader-highlight: #fff1b3;
+  background-color: var(--reader-highlight);
 
   [data-theme="dark"] & {
-    --dynamikoa-highlight: #564922;
+    --reader-highlight: #564922;
   }
 }
 
 /* An inline paragraph's background doesn't cover its block children. */
-.ltx_runin + .dynamikoa-context > * {
+.ltx_runin + .reader-context > * {
   background-color: inherit;
 }
 
-.dynamikoa-context:not(.ltx_runin + *) {
-  box-shadow: 0 0 0 6px var(--dynamikoa-highlight);
+.reader-context:not(.ltx_runin + *) {
+  box-shadow: 0 0 0 6px var(--reader-highlight);
 }
 
 :root { --marker-width: 36px; }

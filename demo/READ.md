@@ -1,6 +1,6 @@
 # Precomputed highlights for *Attention Is All You Need*
 
-The [demo](https://bnitzlab.github.io/dynamikoa/) covers all **277,501 contiguous token spans** within the 65 selectable paragraphs, including 24,602 spans longer than 96 tokens.
+The [demo](https://bnitzlab.github.io/dynamic-ab-highlighting/) covers all **277,501 contiguous token spans** within the 65 selectable paragraphs, including 24,602 spans longer than 96 tokens.
 
 1. Tokenize [arXiv v7](https://arxiv.org/html/1706.03762v7) with formulas in TeX. The 5,484 tokens include the abstract, which can be highlighted as a result.
 2. Run Ministral 3 14B once. For each token, earlier paragraph and attention head, keep the five strongest attention weights and the normalized maximum.

@@ -4,7 +4,7 @@ export async function enableHighlights(paper) {
   const { paragraphs, lookup } = await loadLookup(paper);
   // The first paragraph can be a result, but has no earlier context of its own.
   const selectable = paragraphs.slice(1);
-  for (const p of selectable) p.classList.add("dynamikoa-selectable");
+  for (const p of selectable) p.classList.add("reader-selectable");
 
   const track = document.querySelector("#highlight-track");
   const [contextMark, selectionMark] = track.children;
@@ -35,8 +35,8 @@ export async function enableHighlights(paper) {
   }
 
   function clearResult() {
-    earlier?.classList.remove("dynamikoa-context");
-    origin?.classList.remove("dynamikoa-origin");
+    earlier?.classList.remove("reader-context");
+    origin?.classList.remove("reader-origin");
     earlier = null;
     origin = null;
     passage = null;
@@ -53,8 +53,8 @@ export async function enableHighlights(paper) {
     clearResult();
     dragging = true;
     origin = paragraph;
-    origin.classList.add("dynamikoa-origin");
-    document.body.classList.add("dynamikoa-selecting");
+    origin.classList.add("reader-origin");
+    document.body.classList.add("reader-selecting");
   });
 
   // Chrome's native triple-click can stop at inline math.
@@ -67,7 +67,7 @@ export async function enableHighlights(paper) {
 
   function finishDrag() {
     if (!dragging) return;
-    document.body.classList.remove("dynamikoa-selecting");
+    document.body.classList.remove("reader-selecting");
     dragging = false;
     updateSelection();
   }
@@ -90,11 +90,11 @@ export async function enableHighlights(paper) {
 
     if (!selection.toString().trim()) return;
     origin = paragraph;
-    origin.classList.add("dynamikoa-origin");
+    origin.classList.add("reader-origin");
     passage = selection.getRangeAt(0);
     earlier = lookup(paragraph, passage);
     if (!earlier) return;
-    earlier.classList.add("dynamikoa-context");
+    earlier.classList.add("reader-context");
     track.hidden = false;
     positionMarks();
   }
