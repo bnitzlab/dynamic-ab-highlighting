@@ -1,4 +1,4 @@
-"""Extract the two per-head features in SPEC.md with one frozen prefill per example."""
+"""Extract Top Five and Coverage or total paragraph attention in one frozen prefill."""
 
 import gzip
 import hashlib
@@ -67,8 +67,9 @@ def prepare(paper, i, tokenizer):
 class Scorer:
     """Observe native post-RoPE Q and K. SDPA still computes the model's hidden states."""
 
-    def __init__(self, queries, paragraphs, length, device, layers):
+    def __init__(self, queries, paragraphs, length, device, layers, *, sum_only=False):
         self.layers = layers
+        self.sum_only = sum_only
         self.results = {}
         self.query = torch.as_tensor(queries, device=device)
         self.future = torch.arange(length, device=device)[None, :] > self.query[:, None]
@@ -100,6 +101,14 @@ class Scorer:
         selected = q.index_select(1, self.query).reshape(groups, -1, d)
         logits = torch.bmm(selected.float(), k.float().transpose(1, 2)).view(h, -1, length)
         logits.mul_(scale).masked_fill_(self.future, -torch.inf)
+        if self.sum_only:
+            # Normalize over the full visible context before selecting paragraph tokens.
+            attention = logits.softmax(dim=-1).mean(dim=1)
+            blocks = attention.index_select(-1, self.keys).view(h, *self.pad.shape)
+            tiles = blocks.masked_fill_(self.pad, 0).sum(dim=-1)
+            padded = torch.nn.functional.pad(tiles, (0, 1))
+            return padded[:, self.merge].sum(dim=-1).unsqueeze(0)
+
         normalizer = torch.logsumexp(logits, dim=-1, keepdim=True)
         blocks = logits.index_select(-1, self.keys).view(h, len(self.query), *self.pad.shape)
         blocks.masked_fill_(self.pad, -torch.inf)
@@ -134,8 +143,8 @@ def full_layers(config):
 
 
 @torch.inference_mode()
-def extract(model, ids, queries, paragraphs, layers):
-    capture = Scorer(queries, paragraphs, len(ids), model.device, layers)
+def extract(model, ids, queries, paragraphs, layers, *, sum_only=False):
+    capture = Scorer(queries, paragraphs, len(ids), model.device, layers, sum_only=sum_only)
     ALL_ATTENTION_FUNCTIONS["sdpa"] = capture
     try:
         model(input_ids=torch.tensor([ids], device=model.device), use_cache=False)
