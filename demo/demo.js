@@ -31,7 +31,6 @@ focus.onclick = () => {
   focus.setAttribute("aria-pressed", reading);
   showContents(wide.matches && !reading);
 };
-document.querySelector("#hint button").onclick = () => document.querySelector("#hint").remove();
 document.addEventListener("click", event => {
   if (!wide.matches && !menu.contains(event.target)) showContents(false);
 });
@@ -143,7 +142,6 @@ loadPaper().catch(error => {
   const status = document.querySelector("#status");
   if (main.querySelector("article")) {
     status.firstChild.textContent = "Couldn’t load the highlights. ";
-    document.querySelector("#hint")?.remove();
   }
   status.hidden = false;
 });
